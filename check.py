@@ -10,7 +10,6 @@ headers = {"User-Agent": "Mozilla/5.0"}
 html = requests.get(URL, headers=headers, timeout=30).text
 soup = BeautifulSoup(html, 'html.parser')
 
-# Alert cards - IRCTC structure
 cards = soup.select('.announcement-card, .alert-card, .card') or soup.find_all('div')[:20]
 
 items = []
@@ -18,17 +17,13 @@ for card in cards:
     text = card.get_text(" ", strip=True)
     if len(text) < 30 or "TICKET" not in text.upper():
         continue
-    
-    # Title - first line
+
     title = text.split("Updated")[0].strip()[:120]
-    
-    # Description - full text
     description = text[:1000]
-    
-    # Updated On
+
     m_upd = re.search(r'Updated On.*?(\d{2}/\d{2}/\d{4})', text)
     updated_on = m_upd.group(1) if m_upd else ""
-    
+
     # PDF Link - View More / .pdf link
     pdf_url = ""
     for a in card.find_all("a", href=True):
@@ -36,21 +31,20 @@ for card in cards:
         if ".pdf" in href:
             pdf_url = href if href.startswith("http") else "https://lakshadweep.irctc.co.in" + href
             break
-    
+
     # Sailing Date - EX- Kochi on 22.12.2026 pattern
     sailing = ""
     m_sail = re.search(r'EX-.*?on\s+(\d{2}\.\d{2}\.\d{4})', text)
     if m_sail:
         sailing = m_sail.group(1)
     else:
-        # Backup: first DD.MM.YYYY in text
         m2 = re.search(r'(\d{2}\.\d{2}\.\d{4})', text)
         sailing = m2.group(1) if m2 else ""
-    
-    # FIX: Title alla, Full Content vechu ID
+
+    # FIX: Title alla, Full Content vechu ID - title same aayalum content maariyal notification povum
     full = title + "|" + description + "|" + updated_on + "|" + sailing
     item_id = hashlib.md5(full.encode()).hexdigest()
-    
+
     items.append({
         "id": item_id,
         "title": title,
@@ -62,9 +56,9 @@ for card in cards:
     if len(items) >= 5:
         break
 
-# 2. Last seen nokku
+# 2. Last seen nokku - FILE NAME: last.json (run.yml ithaanu nokkunnathu)
 try:
-    last = json.load(open("last_seen.json"))
+    last = json.load(open("last.json"))
 except:
     last = []
 last_ids = [x["id"] if isinstance(x, dict) else x for x in last]
@@ -85,5 +79,5 @@ for item in items:
             })
 
 # 4. Save cheyyu
-json.dump(items, open("last_seen.json","w"))
+json.dump(items, open("last.json","w"))
 print(f"Done. Total: {len(items)}")
