@@ -59,7 +59,6 @@ for item in items:
             json={"app_id": ONESIGNAL_APP_ID, "included_segments": ["All"],
                   "headings": {"en": "🚢 New IRCTC Alert"},
                   "contents": {"en": f"{item['title']} - Sailing {item['sailing_date']}"},
-                  "url": item["pdf_url"] if item["pdf_url"] else URL,
                   "data": {"pdf_url": item["pdf_url"], "title": item["title"], "sailing_date": item["sailing_date"]}})
 
 json.dump(items, open("last.json","w"))
