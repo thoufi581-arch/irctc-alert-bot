@@ -24,7 +24,6 @@ try:
         description = (item.get("description") or "").strip()
         pdf_url = item.get("documentUrl") or ""
         updated_on = item.get("updatedAt") or item.get("visibleFrom") or ""
-        # id: IRCTC id + updated time - puthiyathu / update aayal notification varum
         raw_id = str(item.get("id") or "") + "|" + title + "|" + str(updated_on)
         item_id = hashlib.md5(raw_id.encode()).hexdigest()
         items.append({
@@ -47,13 +46,14 @@ last_ids = [x["id"] if isinstance(x, dict) else x for x in last]
 for item in items:
     if item["id"] not in last_ids:
         print(f"NEW: {item['title']}")
-                r = requests.post("https://api.onesignal.com/notifications",
+        r = requests.post("https://api.onesignal.com/notifications",
             headers={"Authorization": f"Basic {ONESIGNAL_API_KEY}", "Content-Type": "application/json"},
             json={"app_id": ONESIGNAL_APP_ID, "included_segments": ["All"],
                   "headings": {"en": "🚢 New IRCTC Alert"},
                   "contents": {"en": item["title"]},
                   "data": {"pdf_url": item["pdf_url"], "title": item["title"]}})
-                print("OneSignal:", r.status_code, r.text)
+        print("OneSignal:", r.status_code, r.text)
 
-json.dump(items, open("last.json", "w"))
+if items:
+    json.dump(items, open("last.json", "w"))
 print(f"Done. Total: {len(items)}")
