@@ -5,6 +5,7 @@ URL = "https://lakshadweep.irctc.co.in/alert-announcements"
 API = "https://lakshadweep.irctc.co.in/api/v1/alert?isActive=true&announcementType=ALERTS&page=0&limit=10"
 ONESIGNAL_APP_ID = "27da6608-0d50-4819-a2aa-fe50518d111a"
 ONESIGNAL_API_KEY = os.environ["ONESIGNAL_API_KEY"]
+print("Key len:", len(ONESIGNAL_API_KEY), "starts:", ONESIGNAL_API_KEY[:10])
 
 items = []
 try:
