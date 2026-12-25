@@ -47,7 +47,7 @@ for item in items:
     if item["id"] not in last_ids:
         print(f"NEW: {item['title']}")
         r = requests.post("https://api.onesignal.com/notifications",
-            headers={"Authorization": f"Basic {ONESIGNAL_API_KEY}", "Content-Type": "application/json"},
+            headers={"Authorization": f"key {ONESIGNAL_API_KEY}", "Content-Type": "application/json"},
             json={"app_id": ONESIGNAL_APP_ID, "included_segments": ["All"],
                   "headings": {"en": "🚢 New IRCTC Alert"},
                   "contents": {"en": item["title"]},
